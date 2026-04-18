@@ -2051,6 +2051,18 @@ export const actionChangePolygonSides = register<number>({
   name: "changePolygonSides",
   label: "labels.polygonSides",
   trackEvent: false,
+  predicate: (elements, appState, _, app) => {
+    const selectedElements = app.scene.getSelectedElements({
+      selectedElementIds: appState.selectedElementIds,
+    });
+
+    return (
+      selectedElements.length > 0 &&
+      selectedElements.every(
+        (element) => isLineElement(element) && element.polygon,
+      )
+    );
+  },
   perform: (elements, appState, value) => {
     if (value === undefined) {
       return false;
@@ -2078,13 +2090,12 @@ export const actionChangePolygonSides = register<number>({
       selectedElementIds: appState.selectedElementIds,
     });
 
-    const allPolygons =
-      selectedElements.length > 0 &&
-      selectedElements.every(
-        (el) => isLineElement(el) && el.polygon,
-      );
-
-    if (!allPolygons) {
+    if (
+      selectedElements.length === 0 ||
+      selectedElements.some(
+        (el) => !isLineElement(el) || !el.polygon,
+      )
+    ) {
       return null;
     }
 
