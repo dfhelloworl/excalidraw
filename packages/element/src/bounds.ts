@@ -537,6 +537,34 @@ export const getDiamondPoints = (element: ExcalidrawElement) => {
   return [topX, topY, rightX, rightY, bottomX, bottomY, leftX, leftY];
 };
 
+const STAR_INNER_RADIUS_RATIO = 0.38197;
+
+export const getStarPoints = (element: ExcalidrawElement) => {
+  const cx = element.width / 2;
+  const cy = element.height / 2;
+  const outerRadiusX = cx - 1;
+  const outerRadiusY = cy - 1;
+  const innerRadiusX = outerRadiusX * STAR_INNER_RADIUS_RATIO;
+  const innerRadiusY = outerRadiusY * STAR_INNER_RADIUS_RATIO;
+
+  const points: number[] = [];
+
+  for (let i = 0; i < 5; i++) {
+    const outerAngle = (i * 72 - 90) * (Math.PI / 180);
+    const innerAngle = ((i * 72) + 36 - 90) * (Math.PI / 180);
+
+    const outerX = cx + outerRadiusX * Math.cos(outerAngle);
+    const outerY = cy + outerRadiusY * Math.sin(outerAngle);
+    points.push(outerX, outerY);
+
+    const innerX = cx + innerRadiusX * Math.cos(innerAngle);
+    const innerY = cy + innerRadiusY * Math.sin(innerAngle);
+    points.push(innerX, innerY);
+  }
+
+  return points;
+};
+
 // reference: https://eliot-jones.com/2019/12/cubic-bezier-curve-bounding-boxes
 const getBezierValueForT = (
   t: number,

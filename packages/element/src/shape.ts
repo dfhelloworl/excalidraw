@@ -61,6 +61,7 @@ import {
   getArrowheadPoints,
   getDiamondPoints,
   getElementAbsoluteCoords,
+  getStarPoints,
 } from "./bounds";
 import { shouldTestInside } from "./collision";
 
@@ -230,7 +231,8 @@ export const generateRoughOptions = (
     case "iframe":
     case "embeddable":
     case "diamond":
-    case "ellipse": {
+    case "ellipse":
+    case "star": {
       options.fillStyle = element.fillStyle;
       options.fill = isTransparent(element.backgroundColor)
         ? undefined
@@ -875,6 +877,71 @@ const _generateElementShape = (
       );
       return shape;
     }
+    case "star": {
+      let shape: ElementShapes[typeof element.type];
+
+      const starPoints = getStarPoints(element);
+      const points: [number, number][] = [];
+      for (let i = 0; i < starPoints.length; i += 2) {
+        points.push([starPoints[i], starPoints[i + 1]]);
+      }
+
+      if (element.roundness) {
+        const radius = getCornerRadius(
+          Math.min(element.width, element.height) / 4,
+          element,
+        );
+
+        let pathD = "";
+        for (let i = 0; i < points.length; i++) {
+          const prevIdx = (i - 1 + points.length) % points.length;
+          const currIdx = i;
+          const nextIdx = (i + 1) % points.length;
+
+          const [px, py] = points[prevIdx];
+          const [cx, cy] = points[currIdx];
+          const [nx, ny] = points[nextIdx];
+
+          const dx1 = cx - px;
+          const dy1 = cy - py;
+          const dist1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+
+          const dx2 = nx - cx;
+          const dy2 = ny - cy;
+          const dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+
+          const maxRadius = Math.min(dist1, dist2) / 2;
+          const actualRadius = Math.min(radius, maxRadius);
+
+          const t1 = actualRadius / dist1;
+          const t2 = actualRadius / dist2;
+
+          const startX = cx - dx1 * t1;
+          const startY = cy - dy1 * t1;
+          const endX = cx + dx2 * t2;
+          const endY = cy + dy2 * t2;
+
+          if (i === 0) {
+            pathD += `M ${startX} ${startY}`;
+          } else {
+            pathD += ` L ${startX} ${startY}`;
+          }
+          pathD += ` Q ${cx} ${cy}, ${endX} ${endY}`;
+        }
+        pathD += " Z";
+
+        shape = generator.path(
+          pathD,
+          generateRoughOptions(element, true, isDarkMode),
+        );
+      } else {
+        shape = generator.polygon(
+          points,
+          generateRoughOptions(element, false, isDarkMode),
+        );
+      }
+      return shape;
+    }
     case "line":
     case "arrow": {
       let shape: ElementShapes[typeof element.type];
@@ -1080,6 +1147,7 @@ export const getElementShape = <Point extends GlobalPoint | LocalPoint>(
   switch (element.type) {
     case "rectangle":
     case "diamond":
+    case "star":
     case "frame":
     case "magicframe":
     case "embeddable":
