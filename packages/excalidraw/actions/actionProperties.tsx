@@ -2099,25 +2099,26 @@ export const actionChangePolygonSides = register<number>({
       return null;
     }
 
-    const sides = getFormValue(
-      elements,
-      app,
-      (element) => {
-        if (isLineElement(element) && element.polygon) {
-          return getPolygonSides(element);
+    let commonSides: number | null = null;
+    let hasDifferentSides = false;
+
+    for (const element of selectedElements) {
+      if (isLineElement(element) && element.polygon) {
+        const sides = getPolygonSides(element);
+        if (commonSides === null) {
+          commonSides = sides;
+        } else if (commonSides !== sides) {
+          hasDifferentSides = true;
+          break;
         }
-        return null;
-      },
-      (element) => isLineElement(element) && element.polygon,
-      (hasSelection) =>
-        hasSelection ? null : appState.currentItemPolygonSides ?? DEFAULT_POLYGON_SIDES,
-    );
+      }
+    }
 
     return (
       <Range
         label={t("labels.polygonSides")}
-        value={sides ?? DEFAULT_POLYGON_SIDES}
-        hasCommonValue={sides !== null}
+        value={commonSides ?? DEFAULT_POLYGON_SIDES}
+        hasCommonValue={!hasDifferentSides && commonSides !== null}
         onChange={updateData}
         min={MIN_POLYGON_SIDES}
         max={MAX_POLYGON_SIDES}
