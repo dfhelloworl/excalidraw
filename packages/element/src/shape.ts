@@ -1167,6 +1167,83 @@ export const toggleLinePolygonState = (
   return ret;
 };
 
+export const DEFAULT_POLYGON_SIDES = 5;
+export const MIN_POLYGON_SIDES = 3;
+export const MAX_POLYGON_SIDES = 12;
+
+export const getPolygonSides = (
+  element: ExcalidrawLineElement,
+): number => {
+  if (element.sides !== undefined) {
+    return Math.max(
+      MIN_POLYGON_SIDES,
+      Math.min(MAX_POLYGON_SIDES, element.sides),
+    );
+  }
+  if (element.polygon && element.points.length > 1) {
+    return Math.max(
+      MIN_POLYGON_SIDES,
+      Math.min(MAX_POLYGON_SIDES, element.points.length - 1),
+    );
+  }
+  return DEFAULT_POLYGON_SIDES;
+};
+
+export const generateRegularPolygonPoints = (
+  sides: number,
+  width: number,
+  height: number,
+): LocalPoint[] => {
+  const clampedSides = Math.max(
+    MIN_POLYGON_SIDES,
+    Math.min(MAX_POLYGON_SIDES, sides),
+  );
+
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radiusX = width / 2;
+  const radiusY = height / 2;
+
+  const points: LocalPoint[] = [];
+
+  for (let i = 0; i < clampedSides; i++) {
+    const angle = (i * 2 * Math.PI) / clampedSides - Math.PI / 2;
+    const x = centerX + radiusX * Math.cos(angle);
+    const y = centerY + radiusY * Math.sin(angle);
+    points.push(pointFrom<LocalPoint>(x, y));
+  }
+
+  if (points.length > 0) {
+    points.push(pointFrom<LocalPoint>(points[0][0], points[0][1]));
+  }
+
+  return points;
+};
+
+export const updatePolygonSides = (
+  element: ExcalidrawLineElement,
+  newSides: number,
+): {
+  sides: number;
+  points: ExcalidrawLineElement["points"];
+} => {
+  const clampedSides = Math.max(
+    MIN_POLYGON_SIDES,
+    Math.min(MAX_POLYGON_SIDES, newSides),
+  );
+
+  const newPoints = generateRegularPolygonPoints(
+    clampedSides,
+    element.width,
+    element.height,
+  );
+
+  return {
+    sides: clampedSides,
+    points: newPoints,
+  };
+};
+
 // -----------------------------------------------------------------------------
 //                         freedraw shape helper
 // -----------------------------------------------------------------------------

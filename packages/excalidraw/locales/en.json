@@ -36,6 +36,7 @@
     "strokeStyle_dotted": "Dotted",
     "sloppiness": "Sloppiness",
     "opacity": "Opacity",
+    "polygonSides": "Sides",
     "textAlign": "Text align",
     "edges": "Edges",
     "sharp": "Sharp",

@@ -344,6 +344,7 @@ export type ExcalidrawLineElement = ExcalidrawLinearElement &
   Readonly<{
     type: "line";
     polygon: boolean;
+    sides?: number;
   }>;
 
 export type FixedSegment = {

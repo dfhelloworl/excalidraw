@@ -13,6 +13,8 @@ import {
   isTestEnv,
 } from "@excalidraw/common";
 
+import { DEFAULT_POLYGON_SIDES } from "@excalidraw/element";
+
 import type { AppState, NormalizedZoomValue } from "./types";
 
 const defaultExportScale = EXPORT_SCALES.includes(devicePixelRatio)
@@ -38,6 +40,7 @@ export const getDefaultAppState = (): Omit<
     currentItemStrokeColor: DEFAULT_ELEMENT_PROPS.strokeColor,
     currentItemRoundness: isTestEnv() ? "sharp" : "round",
     currentItemArrowType: ARROW_TYPE.round,
+    currentItemPolygonSides: DEFAULT_POLYGON_SIDES,
     currentItemStrokeStyle: DEFAULT_ELEMENT_PROPS.strokeStyle,
     currentItemStrokeWidth: DEFAULT_ELEMENT_PROPS.strokeWidth,
     currentItemTextAlign: DEFAULT_TEXT_ALIGN,
@@ -162,6 +165,11 @@ const APP_STATE_STORAGE_CONF = (<
     server: false,
   },
   currentItemArrowType: {
+    browser: true,
+    export: false,
+    server: false,
+  },
+  currentItemPolygonSides: {
     browser: true,
     export: false,
     server: false,
