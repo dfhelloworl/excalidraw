@@ -26,6 +26,7 @@ import { normalizeText, measureText } from "./textMeasurements";
 import { wrapText } from "./textWrapping";
 
 import { isLineElement } from "./typeChecks";
+import { DEFAULT_POLYGON_SIDES } from "./shape";
 
 import type {
   ExcalidrawElement,
@@ -476,6 +477,7 @@ export const newLinearElement = (
     const lineElement: NonDeleted<ExcalidrawLineElement> = {
       ...element,
       polygon: opts.polygon ?? false,
+      sides: opts.polygon ? DEFAULT_POLYGON_SIDES : undefined,
     };
 
     return lineElement;

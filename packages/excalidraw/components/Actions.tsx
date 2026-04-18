@@ -241,6 +241,8 @@ export const SelectedShapeActions = ({
         <>{renderAction("changeArrowhead")}</>
       )}
 
+      {renderAction("changePolygonSides")}
+
       {renderAction("changeOpacity")}
 
       <fieldset>

@@ -59,6 +59,11 @@ import {
   updateElbowArrowPoints,
   CaptureUpdateAction,
   toggleLinePolygonState,
+  getPolygonSides,
+  updatePolygonSides,
+  MIN_POLYGON_SIDES,
+  MAX_POLYGON_SIDES,
+  DEFAULT_POLYGON_SIDES,
 } from "@excalidraw/element";
 
 import { deriveStylesPanelMode } from "@excalidraw/common";
@@ -2038,6 +2043,76 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
           />
         </div>
       </fieldset>
+    );
+  },
+});
+
+export const actionChangePolygonSides = register<number>({
+  name: "changePolygonSides",
+  label: "labels.polygonSides",
+  trackEvent: false,
+  perform: (elements, appState, value) => {
+    if (value === undefined) {
+      return false;
+    }
+    const newElements = changeProperty(elements, appState, (el) => {
+      if (!isLineElement(el) || !el.polygon) {
+        return el;
+      }
+      return newElementWith(el, {
+        ...updatePolygonSides(el, value),
+      });
+    });
+
+    return {
+      elements: newElements,
+      appState: {
+        ...appState,
+        currentItemPolygonSides: value,
+      },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    };
+  },
+  PanelComponent: ({ elements, appState, updateData, app }) => {
+    const selectedElements = app.scene.getSelectedElements({
+      selectedElementIds: appState.selectedElementIds,
+    });
+
+    const allPolygons =
+      selectedElements.length > 0 &&
+      selectedElements.every(
+        (el) => isLineElement(el) && el.polygon,
+      );
+
+    if (!allPolygons) {
+      return null;
+    }
+
+    const sides = getFormValue(
+      elements,
+      app,
+      (element) => {
+        if (isLineElement(element) && element.polygon) {
+          return getPolygonSides(element);
+        }
+        return null;
+      },
+      (element) => isLineElement(element) && element.polygon,
+      (hasSelection) =>
+        hasSelection ? null : appState.currentItemPolygonSides ?? DEFAULT_POLYGON_SIDES,
+    );
+
+    return (
+      <Range
+        label={t("labels.polygonSides")}
+        value={sides ?? DEFAULT_POLYGON_SIDES}
+        hasCommonValue={sides !== null}
+        onChange={updateData}
+        min={MIN_POLYGON_SIDES}
+        max={MAX_POLYGON_SIDES}
+        step={1}
+        testId="polygon-sides"
+      />
     );
   },
 });
